@@ -13,5 +13,19 @@
 	"description": "Let your chat predict where you will die.",
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3"
+	},
+	"settings": {
+		"settingstitle":{
+			"type": "title",
+			"name": "Settings"
+		},
+		"far-value":{
+			"name": "start prediction",
+			"description": "The percentage the prediction starts at. Think of it like it's the go percentage.",
+			"type": "int",
+			"default": 50,
+			"min": 1,
+			"max": 99
+		}
 	}
 }
