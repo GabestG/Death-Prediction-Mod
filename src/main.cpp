@@ -5,14 +5,25 @@ using namespace geode::prelude;
 #include <Geode/modify/PlayLayer.hpp>
 class $modify(MyPlayLayer, PlayLayer) {
 	
-	void Update(float death){
-		PlayLayer::update(death);
+	bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects){
+		if (!PlayLayer::init(level, useReplay, dontCreateObjects)){
+			return false;
+		}
+		log::info("Level started");
 
-		float percent = this->getCurrentPercent();
+		return true;
+	}
+
+	void update(float dt){
+		PlayLayer::update(dt);
+
+		auto percent = m_decimalPercentage;
 		log::info("Percent: {}", percent);
 	}
 
-	void OnPlayerDestroy(){
+	void destroyPlayer(PlayerObject* player, GameObject* object) {
 		log::info("Player died!");
+
+		PlayLayer::destroyPlayer(player, object);
 	}
 };
