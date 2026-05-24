@@ -15,9 +15,24 @@
 		"geode.node-ids": ">=v1.23.3"
 	},
 	"settings": {
-		"settingstitle":{
+		"connection-settings":{
 			"type": "title",
-			"name": "Settings"
+			"name": "Connection settings"
+		},
+		"streamer":{
+			"type": "string",
+			"name": "Twitch username",
+			"default": "",
+			"description": "Enter your Twitch username."			
+		},
+		"connect-button":{
+			"type": "custom:connect-button",
+			"name": "Twitch connection button",
+			"description": "Connects the bot to your Twitch chat. Type -verify in your Twitch chat after pressing the connect button."
+		},
+		"prediction-settings":{
+			"type": "title",
+			"name": "Prediction settings"
 		},
 		"far-value":{
 			"name": "start prediction",
@@ -26,6 +41,48 @@
 			"default": 50,
 			"min": 1,
 			"max": 99
+		},
+		"stop-value":{
+			"name": "stop prediction",
+			"description": "The percentage the prediction stops taking answers.",
+			"type": "int",
+			"default": 70,
+			"min": 1,
+			"max": 100
+		},
+		"delay":{
+			"name": "delay",
+			"description": "The amount of time it takes for the bot to send the death message in your chat after you die. Recommended to adjust to your stream delay, because otherwise it will spoil your death to the viewers.",
+			"type": "float",
+			"default": 3,
+			"min": 0,
+			"max": 30
+		},
+		"range-value":{
+			"name": "range",
+			"description": "The range the bot picks the closest answer from. For example if it's set to 5, the bot looks for answers 5% above and below your death % and picks the closest answer.",
+			"type": "int",
+			"default": 5,
+			"min": 0,
+			"max": 50
+		},
+		"bot-messages":{
+			"type": "title",
+			"name": "Bot messages"
+		},
+		"go-message":{
+			"type": "string",
+			"name": "Prediction start message",
+			"default": "Where am I gonna die?",
+			"description": "The message the bot sends in your chat when you get to your prediction start percentage.",
+			"filter": "abcdefghijklmnopqrstuvwxyzåäöABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ?!.,-<>'@´| :*^#£$€{[]}^1234567890+"
+		},
+		"stop-message":{
+			"type": "string",
+			"name": "Prediction stop message",
+			"default": "Prediction closed!",
+			"description": "The message the bot sends in your chat when you get to your prediction stop percentage.",
+			"filter": "abcdefghijklmnopqrstuvwxyzåäöABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ?!.,-<>'@´| :*^#£$€{[]}^1234567890+"
 		}
 	}
 }
