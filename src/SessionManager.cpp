@@ -11,8 +11,7 @@ namespace SessionManager {
 
 void fetchSessionToken(std::string const& streamer) {
     try {
-        auto res = web::WebRequest()
-            .postSync("http://127.0.0.1:3000/session/" + streamer);
+        auto res = web::WebRequest().postSync("http://79.72.19.222:3000/session/" + streamer);
 
         if (!res.ok()) {
             log::warn("Session request failed: HTTP {}", res.code());
@@ -38,8 +37,6 @@ void fetchSessionToken(std::string const& streamer) {
 
         sessionToken = tokenOpt.unwrap();
         RuntimeState::connected = true;
-
-        log::info("Session token received: {}", sessionToken);
     }
     catch (...) {
         RuntimeState::connected = false;

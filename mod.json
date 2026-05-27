@@ -23,12 +23,26 @@
 			"type": "string",
 			"name": "Twitch username",
 			"default": "",
-			"description": "Enter your Twitch username."			
+			"description": "Enter your Twitch username."	
 		},
 		"connect-button":{
 			"type": "custom:connect-button",
 			"name": "Twitch connection button",
 			"description": "Connects the bot to your Twitch chat. Type -verify in your Twitch chat after pressing the connect button."
+		},
+		"state-switch":{
+			"type": "bool",
+			"name": "on/off switch",
+			"description": "A switch to turn the mod on/off without having to disconnect/reconnect. Still keeps commands active in chat.",
+			"default": true
+		},		
+		"allowed-level":{
+			"type": "int",
+			"name": "level ID",
+			"description": "Enter a level ID if you want the mod to only be active on one level. Otherwise leave at 0.",
+			"default": 0,
+			"min": 0,
+			"max": 999999999
 		},
 		"prediction-settings":{
 			"type": "title",

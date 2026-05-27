@@ -74,7 +74,7 @@ protected:
                     break;
 
                 case ConnectState::Pending:
-                    m_buttonSprite->setString("Connecting...");
+                    m_buttonSprite->setString("Verifying...");
                     m_buttonSprite->updateBGImage("GJ_button_05.png");
                     break;
                 
@@ -92,7 +92,7 @@ protected:
 
     void checkServer(){
         try {
-            auto res = web::WebRequest().getSync("http://127.0.0.1:3000/ping");
+            auto res = web::WebRequest().getSync("http://79.72.19.222:3000/ping");
             RuntimeState::serverOnline = res.ok();
 
             if (res.ok()){
@@ -138,7 +138,7 @@ protected:
 
         if (m_state == ConnectState::Verified){
             auto streamer = Mod::get()->getSettingValue<std::string>("streamer");
-            web::WebRequest().postSync("http://127.0.0.1:3000/disconnect/" + streamer);
+            web::WebRequest().postSync("http://79.72.19.222:3000/disconnect/" + streamer);
 
             m_state = ConnectState::Disconnected;
             updateButtonVisual();
@@ -166,13 +166,13 @@ protected:
         )->show();
 
         auto streamer = Mod::get()->getSettingValue<std::string>("streamer");
-        web::WebRequest().postSync("http://127.0.0.1:3000/connect/" + streamer);
+        web::WebRequest().postSync("http://79.72.19.222:3000/connect/" + streamer);
     }
 
     ~ConnectButtonSettingNode() {
         if (m_state == ConnectState::Pending) {
             auto streamer = Mod::get()->getSettingValue<std::string>("streamer");
-            web::WebRequest().post("http://127.0.0.1:3000/cancel/" + streamer);
+            web::WebRequest().post("http://79.72.19.222:3000/cancel/" + streamer);
         }
     }
 
@@ -186,7 +186,7 @@ protected:
         auto streamer = Mod::get()->getSettingValue<std::string>("streamer");
 
         try {
-            auto res = web::WebRequest().getSync("http://127.0.0.1:3000/status/" + streamer);
+            auto res = web::WebRequest().getSync("http://79.72.19.222:3000/status/" + streamer);
             if (!res.ok()){
                 m_state = ConnectState::Error;
                 updateButtonVisual();
