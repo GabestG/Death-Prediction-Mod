@@ -3,6 +3,7 @@
 A Geometry Dash mod that connects to Twitch chat and lets viewers predict where the streamer will die. 
 
 The mod uses a remote server for Twitch integration, connection management and point tracking. 
+[Here is the repository for the server](https://github.com/GabestG/gd-death-prediction-bot)
 
 ## How it works
 
@@ -26,6 +27,7 @@ It is recommended to give it VIP or moderator to avoid chat restrictions.
 ## Suggestion box
 
 Submit your ideas for new prediction messages, commands, settings or other features to the [Suggestion box](https://forms.gle/7qsEQWctFHjWn26Z7).
+You can also report issues there. 
 
 ## Twitch commands
 
