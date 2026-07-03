@@ -1,12 +1,35 @@
-# Template Mod
+# <ca>Death Prediction Mod</c>
 
-A mod for streamers to make streams more entertaining. 
+A mod designed to make Geometry Dash streams more interactive and entertaining. 
 
-Lets chatters guess where the streamer is gonna die when they are far. 
+## <cf>How it works</c>
 
-Chatters gain points for close guesses and can fight for their place in the leaderboard!
+To connect the mod to your Twitch chat, go to the mod settings, enter your Twitch name and <cg>click Apply</c>. Then click the connect button and follow the instructions. 
 
+When the streamer is far into a level, viewers can guess where they think the death will happen.
 
-Recommended to make the bot a moderator (or VIP if you don't trust it). Otherwise chat limitations like sub-only 
-could disable the bot from sending messages. 
+Viewers earn points from close guesses and compete for the place at the top of the leaderboard! 
+
+The mod includes many customization options to fit for your streams.
+
+## <cr>Recommendation</c>
+
+***It is recommended to give the bot <cr>moderator or VIP</c>.*** 
+
+Without it chat restrictions like sub-only mode may prevent the bot from sending messages.
+
+## <cf>Suggestion box</c>
+The [Suggestion box](https://forms.gle/7qsEQWctFHjWn26Z7) lets you suggest new prediction messages to be added to the bot! 
+You can also suggest other stuff to be added like commands, settings and other features. 
+
+## <ca>Twitch commands:</c> 
+`-leaderboard` | Show the leaderboard.
+
+`-points (@username)` | Check your or someone else's points.
+
+`-clear (@username)` | The streamer can clear all points or points of another chatter. Chatters can clear their own points. 
+
+`-commands` | Check commands.
+
+`-disconnect` | In the case you uninstall the mod without disconnecting, type this command in your chat to be able to reconnect again.
 

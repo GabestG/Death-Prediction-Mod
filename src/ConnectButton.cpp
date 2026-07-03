@@ -11,6 +11,13 @@
 
 using namespace geode::prelude;
 
+/*
+    This code handles the logic of the connect button which is in the mod settings. 
+    It polls the server status while waiting for verification. 
+    Then it connects the mod to a streamer and updates the button to display the connection state.
+    The server handles connection to chat, connection states and messages to the chat.
+*/
+
 class ConnectButtonSetting : public SettingV3 {
 public:
     static Result<std::shared_ptr<SettingV3>> parse(std::string const& key, std::string const& modID, matjson::Value const& json) {
@@ -56,6 +63,9 @@ protected:
         this->getButtonMenu()->addChildAtPosition(m_button, Anchor::Left);
         this->getButtonMenu()->setContentWidth(60);
         this->getButtonMenu()->updateLayout();
+
+        auto streamer = Mod::get()->getSettingValue<std::string>("streamer");
+        RuntimeState::activeStreamer = streamer;
 
         this->updateState(nullptr);
         checkServer();
@@ -109,8 +119,10 @@ protected:
         updateButtonVisual();
     }
 
+    // polls server while pending and stops when verified or disconnected 
     void checkVerification(float){
         if (m_state != ConnectState::Pending){
+            this->unschedule(schedule_selector(ConnectButtonSettingNode::checkVerification));
             return;
         }
 
@@ -127,7 +139,7 @@ protected:
         if (m_state == ConnectState::Error){
             FLAlertLayer::create(
                 "ERROR",
-                "The server is likely offline or you are not connected to the internet",
+                "The server is offline or you are not connected to the internet or you didn't enter your Twitch name (REMEMBER TO CLICK APPLY).",
                 "OK"
             )->show();
             updateButtonVisual();
@@ -138,7 +150,10 @@ protected:
 
         if (m_state == ConnectState::Verified){
             auto streamer = Mod::get()->getSettingValue<std::string>("streamer");
-            web::WebRequest().postSync("http://79.72.19.222:3000/disconnect/" + streamer);
+
+            auto req = web::WebRequest();
+			req.header("authorization", SessionManager::sessionToken);
+			req.postSync("http://79.72.19.222:3000/disconnect/" + streamer);
 
             m_state = ConnectState::Disconnected;
             updateButtonVisual();
@@ -156,8 +171,11 @@ protected:
         m_state = ConnectState::Pending;
         updateButtonVisual();
 
-        this->runAction(CCRepeatForever::create(CCSequence::create(CCDelayTime::create(1.0f),
-        CCCallFunc::create(this, callfunc_selector(ConnectButtonSettingNode::pollStatus)),nullptr)));
+        auto streamer = Mod::get()->getSettingValue<std::string>("streamer");
+        RuntimeState::activeStreamer = streamer;
+        // the streamer name is stored in activeStreamer to prevent from changing the name after it's pending
+
+        this->schedule(schedule_selector(ConnectButtonSettingNode::checkVerification), 1.0f);
 
         FLAlertLayer::create(
             "Connecting...",
@@ -165,17 +183,30 @@ protected:
             "OK"
         )->show();
 
-        auto streamer = Mod::get()->getSettingValue<std::string>("streamer");
-        web::WebRequest().postSync("http://79.72.19.222:3000/connect/" + streamer);
+        std::string clientToken = Mod::get()->getSavedValue<std::string>("clientToken");
+        web::WebRequest().header("client", clientToken).postSync("http://79.72.19.222:3000/connect/" + streamer);
     }
 
     ~ConnectButtonSettingNode() {
+        // when closing the settings, stop polling and cancel pending
+        this->unschedule(schedule_selector(ConnectButtonSettingNode::checkVerification));
+
         if (m_state == ConnectState::Pending) {
+            m_state = ConnectState::Disconnected;
             auto streamer = Mod::get()->getSettingValue<std::string>("streamer");
-            web::WebRequest().post("http://79.72.19.222:3000/cancel/" + streamer);
+			web::WebRequest().postSync("http://79.72.19.222:3000/cancel/" + streamer);
+            RuntimeState::activeStreamer.clear();
         }
     }
 
+    /*
+        Connection states: 
+
+        Disconnected - no active server connection
+        Pending - waiting for streamer to type -verify in Twitch chat
+        Verified - authenticated and connected
+        Error - server offline or request failed
+    */
     enum class ConnectState {
         Disconnected, Pending, Verified, Error
     };
@@ -186,7 +217,9 @@ protected:
         auto streamer = Mod::get()->getSettingValue<std::string>("streamer");
 
         try {
-            auto res = web::WebRequest().getSync("http://79.72.19.222:3000/status/" + streamer);
+            // check the connection status of the streamer
+            std::string clientToken = Mod::get()->getSavedValue<std::string>("clientToken");
+            auto res = web::WebRequest().header("client", clientToken).getSync("http://79.72.19.222:3000/status/" + streamer);
             if (!res.ok()){
                 m_state = ConnectState::Error;
                 updateButtonVisual();
@@ -209,9 +242,8 @@ protected:
             if (state == "VERIFIED" || state == "ACTIVE") {
                 m_state = ConnectState::Verified;
                 RuntimeState::connected = true;
-                this->stopAllActions();
+                this->unschedule(schedule_selector(ConnectButtonSettingNode::checkVerification));
 
-                auto streamer = Mod::get()->getSettingValue<std::string>("streamer");
                 SessionManager::fetchSessionToken(streamer);
             }
             else if (state == "PENDING") {
@@ -233,14 +265,32 @@ protected:
     }
 
     void updateState(CCNode*) override {
-        static float timer = 0;
-        timer += 1;
 
-        if (timer >= 600) {
-            timer = 0;
-            pollStatus();
+        if (m_state == ConnectState::Pending || m_state == ConnectState::Verified){
+            auto streamer = Mod::get()->getSettingValue<std::string>("streamer");
+
+            // check for name change
+            if (!RuntimeState::activeStreamer.empty() && streamer != RuntimeState::activeStreamer) {
+                log::info("name changed");
+
+                auto req = web::WebRequest();
+                if (m_state == ConnectState::Pending){
+                    req.postSync("http://79.72.19.222:3000/cancel/" + RuntimeState::activeStreamer);
+                }
+                if (m_state == ConnectState::Verified){
+                    req.header("authorization", SessionManager::sessionToken);
+                    req.postSync("http://79.72.19.222:3000/disconnect/" + RuntimeState::activeStreamer);
+                }
+
+                RuntimeState::connected = false;
+                RuntimeState::activeStreamer.clear();
+
+                m_state = ConnectState::Disconnected;
+                log::info("disconnected");
+                updateButtonVisual();
+                this->unschedule(schedule_selector(ConnectButtonSettingNode::checkVerification));
+            }
         }
-
         updateButtonVisual();
     }
     void onCommit() override {}

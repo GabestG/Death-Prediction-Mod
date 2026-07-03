@@ -1,2 +1,5 @@
-This file can include information on how users can support you (Ko-Fi or Patreon for example).
-You can also delete this file if you don't need it.
+# Want to support me? 
+
+Check out my [Youtube channel](https://www.youtube.com/@GabestGames) where I make high quality videos about game development! 
+
+You can also support me on [Patreon](https://www.patreon.com/c/GabestGames)

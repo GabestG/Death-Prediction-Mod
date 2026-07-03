@@ -1,12 +1,10 @@
 # Deathprediction
-This is where she makes a mod.
+A Geometry Dash mod that connects to Twitch chat and lets chatters predict where the streamer is gonna die. 
+
+The mod uses a remote server for Twitch integration and prediction management. The points and connected streamers are stored there. 
 
 <img src="logo.png" width="150" alt="the mod's logo" />
 
-*Update logo.png to change your mod's icon (please)*
-
-## Getting started
-We recommend heading over to [the getting started section on our docs](https://docs.geode-sdk.org/getting-started/) for useful info on what to do next.
 
 ## Build instructions
 For more info, see [our docs](https://docs.geode-sdk.org/getting-started/create-mod#build)

@@ -10,7 +10,8 @@
 	"name": "Death prediction",
 	"version": "v1.0.0",
 	"developer": "Gabest",
-	"description": "Let your chat predict where you will die.",
+	"description": "Let your Twitch chat predict your deaths.",
+	"tags":["online", "enhancement"],
 	"dependencies": {
 		"geode.node-ids": ">=v1.23.3"
 	},
@@ -23,23 +24,24 @@
 			"type": "string",
 			"name": "Twitch username",
 			"default": "",
-			"description": "Enter your Twitch username."	
+			"description": "Enter your Twitch username.",
+			"filter": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890_"	
 		},
 		"connect-button":{
 			"type": "custom:connect-button",
-			"name": "Twitch connection button",
-			"description": "Connects the bot to your Twitch chat. Type -verify in your Twitch chat after pressing the connect button."
+			"name": "Connect to Twitch",
+			"description": "Connect the bot to your Twitch chat. After clicking, type -verify in your Twitch chat."
 		},
 		"state-switch":{
 			"type": "bool",
-			"name": "on/off switch",
-			"description": "A switch to turn the mod on/off without having to disconnect/reconnect. Still keeps commands active in chat.",
+			"name": "Enable mod",
+			"description": "Enable or disable the bot without disconnecting from Twitch. Commands still work in chat when disabled.",
 			"default": true
 		},		
 		"allowed-level":{
 			"type": "int",
-			"name": "level ID",
-			"description": "Enter a level ID if you want the mod to only be active on one level. Otherwise leave at 0.",
+			"name": "Only enable on level ID",
+			"description": "Restrict the bot to only work on a specific level. Leave as 0 for all levels.",
 			"default": 0,
 			"min": 0,
 			"max": 999999999
@@ -49,36 +51,56 @@
 			"name": "Prediction settings"
 		},
 		"far-value":{
-			"name": "start prediction",
-			"description": "The percentage the prediction starts at. Think of it like it's the go percentage.",
+			"name": "start percentage",
+			"description": "The percentage where predictions open.",
 			"type": "int",
-			"default": 50,
+			"default": 40,
 			"min": 1,
 			"max": 99
 		},
 		"stop-value":{
-			"name": "stop prediction",
-			"description": "The percentage the prediction stops taking answers.",
+			"name": "stop percentage",
+			"description": "The percentage where predictions close. Set to 101 to never close automatically.",
 			"type": "int",
-			"default": 70,
+			"default": 60,
 			"min": 1,
-			"max": 100
+			"max": 101
 		},
 		"delay":{
-			"name": "delay",
-			"description": "The amount of time it takes for the bot to send the death message in your chat after you die. Recommended to adjust to your stream delay, because otherwise it will spoil your death to the viewers.",
+			"name": "Stream delay",
+			"description": "Delay before the bot announces results. Match to your stream delay to avoid spoilers for chat.",
 			"type": "float",
 			"default": 3,
 			"min": 0,
 			"max": 30
 		},
 		"range-value":{
-			"name": "range",
-			"description": "The range the bot picks the closest answer from. For example if it's set to 5, the bot looks for answers 5% above and below your death % and picks the closest answer.",
+			"name": "Winning accuracy",
+			"description": "How close a guess must be to count as a potential winner. Lower = stricter, 0 = exact percentage wins.",
 			"type": "int",
 			"default": 5,
 			"min": 0,
 			"max": 50
+		},
+		"tie":{
+			"name" : "Tie setting",
+			"description" : "In a case of a tie, every chatter who guessed correct gets points. If off, only the first chatter who guessed correct gets points. Recommended to turn on for bigger streamers.",
+			"type": "bool",
+			"default": false
+		},
+		"early-death":{
+			"name" : "Ignore deaths before stop",
+			"description" : "Winners will not be calculated if you die before the stop percentage if the setting is on.",
+			"type": "bool",
+			"default": false
+		},
+		"multiplier":{
+			"name" : "Point multiplier",
+			"description": "The point multiplier controls the amount of points given. For example if you guess 50% and you win the prediction, you get 0.5 * point mult points (rounded of course). Completions have an additional 2x multiplier.",
+			"type": "int",
+			"default": 10,
+			"min" : 1,
+			"max" : 100
 		},
 		"bot-messages":{
 			"type": "title",
@@ -87,16 +109,38 @@
 		"go-message":{
 			"type": "string",
 			"name": "Prediction start message",
-			"default": "Where am I gonna die?",
-			"description": "The message the bot sends in your chat when you get to your prediction start percentage.",
-			"filter": "abcdefghijklmnopqrstuvwxyzåäöABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ?!.,-<>'@´| :*^#£$€{[]}^1234567890+"
+			"default": "Where will I die?",
+			"one-of": ["Where will I die?", 
+			":fire: Streamer is far, guess the death! :fire:", 
+			"Guess where the streamer is gonna die!", 
+			"GO GO GO!! Predict the death percentage!", 
+			"Death prediction started!", 
+			"Predictions are OPEN!", 
+			":game_die: Make your prediction :game_die:",
+			":dart: Predict my death percentage!", 
+			"Can you guess where I'll die? :eyes:", 
+			":game_die: Place your bets! :game_die:", 
+			"Predict my death :skull:",
+			"Time to bet, pick a percentage :game_die:", 
+			"The casino is open for guesses! :slot_machine:", 
+			"The number soup is boiling! Throw your percentages into the pot! :stew:"],
+			"description": "The message the bot sends in your chat when you get to your prediction start percentage."
 		},
 		"stop-message":{
 			"type": "string",
 			"name": "Prediction stop message",
-			"default": "Prediction closed!",
-			"description": "The message the bot sends in your chat when you get to your prediction stop percentage.",
-			"filter": "abcdefghijklmnopqrstuvwxyzåäöABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ?!.,-<>'@´| :*^#£$€{[]}^1234567890+"
+			"default": "Predictions closed!",
+			"one-of": ["Predictions closed!", 
+			"Now let's wait and see", 
+			"No more guesses, only GO's!", 
+			"STOP GUESSING!", 
+			"Let's see who was right... :eyes:",
+			":no_entry: Bets are locked!", 
+			"No more guesses! :no_entry:", 
+			"Now let's see who to blame for the incoming death", 
+			"Let's see who hit the jackpot...",
+			"The number soup is full, no more numbers! :spoon:"],
+			"description": "The message the bot sends in your chat when you get to your prediction stop percentage."
 		}
 	}
 }
