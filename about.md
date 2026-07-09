@@ -20,7 +20,7 @@ Without it chat restrictions like sub-only mode may prevent the bot from sending
 
 ## <cf>Suggestion box</c>
 The [Suggestion box](https://forms.gle/7qsEQWctFHjWn26Z7) lets you suggest new prediction messages to be added to the bot! 
-You can also suggest other stuff to be added like commands, settings and other features. 
+You can also suggest other stuff to be added like commands, settings and other features or report issues. 
 
 ## <ca>Twitch commands:</c> 
 `-leaderboard` | Show the leaderboard.

@@ -101,21 +101,18 @@ protected:
         }
 
     void checkServer(){
-        try {
-            auto res = web::WebRequest().getSync("http://79.72.19.222:3000/ping");
-            RuntimeState::serverOnline = res.ok();
+        auto res = web::WebRequest().getSync("http://79.72.19.222:3000/ping");
+        RuntimeState::serverOnline = res.ok();
 
-            if (res.ok()){
-                log::info("online: true");
-                pollStatus();
-            } else {
-                log::info("online: false");
-                m_state = ConnectState::Error;
-            }
-        } catch (...) {
-            log::info("online: false (exception)");
+        if (!RuntimeState::serverOnline) {
+            log::info("server offline");
             m_state = ConnectState::Error;
+            updateButtonVisual();
+            return;
         }
+
+        log::info("online: true");
+        pollStatus();
         updateButtonVisual();
     }
 
@@ -216,52 +213,49 @@ protected:
     void pollStatus() {
         auto streamer = Mod::get()->getSettingValue<std::string>("streamer");
 
-        try {
-            // check the connection status of the streamer
-            std::string clientToken = Mod::get()->getSavedValue<std::string>("clientToken");
-            auto res = web::WebRequest().header("client", clientToken).getSync("http://79.72.19.222:3000/status/" + streamer);
-            if (!res.ok()){
-                m_state = ConnectState::Error;
-                updateButtonVisual();
-                return;
-            }
-
-            auto jsonRes = res.json();
-            if (!jsonRes) {
-                m_state = ConnectState::Error;
-                updateButtonVisual();
-                return;
-            }
-
-            auto json = jsonRes.unwrap();
-            auto stateRes = json["state"].asString();
-            if (!stateRes) return;
-
-            std::string state = stateRes.unwrap();
-
-            if (state == "VERIFIED" || state == "ACTIVE") {
-                m_state = ConnectState::Verified;
-                RuntimeState::connected = true;
-                this->unschedule(schedule_selector(ConnectButtonSettingNode::checkVerification));
-
-                SessionManager::fetchSessionToken(streamer);
-            }
-            else if (state == "PENDING") {
-                m_state = ConnectState::Pending;
-                RuntimeState::connected = false;
-            }
-            else {
-                m_state = ConnectState::Disconnected;
-                RuntimeState::connected = false;
-            }
-
-            updateButtonVisual();
-        }
-        catch (...) {
+        // check the connection status of the streamer
+        std::string clientToken = Mod::get()->getSavedValue<std::string>("clientToken");
+        auto res = web::WebRequest().header("client", clientToken).getSync("http://79.72.19.222:3000/status/" + streamer);
+        if (!res.ok()){
             m_state = ConnectState::Error;
-            RuntimeState::connected = false;
             updateButtonVisual();
+            return;
         }
+
+        auto jsonRes = res.json();
+        if (!jsonRes) {
+            m_state = ConnectState::Error;
+            updateButtonVisual();
+            return;
+        }
+
+        auto json = jsonRes.unwrap();
+        auto stateRes = json["state"].asString();
+        if (!stateRes) {
+            m_state = ConnectState::Error;
+            updateButtonVisual();
+            return;            
+        }
+
+        std::string state = stateRes.unwrap();
+
+        if (state == "VERIFIED" || state == "ACTIVE") {
+            m_state = ConnectState::Verified;
+            RuntimeState::connected = true;
+            this->unschedule(schedule_selector(ConnectButtonSettingNode::checkVerification));
+
+            SessionManager::fetchSessionToken(streamer);
+        }
+        else if (state == "PENDING") {
+            m_state = ConnectState::Pending;
+            RuntimeState::connected = false;
+        }
+        else {
+            m_state = ConnectState::Disconnected;
+            RuntimeState::connected = false;
+        }
+
+        updateButtonVisual();
     }
 
     void updateState(CCNode*) override {

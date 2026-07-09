@@ -198,47 +198,44 @@ class $modify(MyPlayLayer, PlayLayer) {
 };
 
 $on_mod(Loaded) {
-	try {
-		// checking if server is online on game launch
-		auto ping = web::WebRequest().getSync("http://79.72.19.222:3000/ping");
+	// checking if server is online on game launch
+	auto ping = web::WebRequest().getSync("http://79.72.19.222:3000/ping");
 
-		RuntimeState::serverOnline = ping.ok();
+	RuntimeState::serverOnline = ping.ok();
 
-		if (!RuntimeState::serverOnline) {
-			log::warn("Server offline");
-			return;
-		}
-		log::info("Server online");
+	if (!RuntimeState::serverOnline) {
+		log::warn("Server offline");
+		return;
+	}
+	log::info("Server online");
 
-		// generate or load a persistent client token
-		auto clientToken = Mod::get()->getSavedValue<std::string>("clientToken");
+	// generate or load a persistent client token
+	auto clientToken = Mod::get()->getSavedValue<std::string>("clientToken");
 
-		if (clientToken.empty()){
-			clientToken = std::to_string(std::rand()) + std::to_string(time(nullptr));
-			Mod::get()->setSavedValue("clientToken", clientToken);
-		}
+	if (clientToken.empty()){
+		clientToken = std::to_string(std::rand()) + std::to_string(time(nullptr));
+		Mod::get()->setSavedValue("clientToken", clientToken);
+	}
 
-		std::string streamer = Mod::get()->getSettingValue<std::string>("streamer");
+	std::string streamer = Mod::get()->getSettingValue<std::string>("streamer");
 
-		// checking streamer connection status
-		auto res = web::WebRequest().header("client", clientToken).getSync("http://79.72.19.222:3000/status/" + streamer);
+	// checking streamer connection status
+	auto res = web::WebRequest().header("client", clientToken).getSync("http://79.72.19.222:3000/status/" + streamer);
 
-		auto jsonRes = res.json();
-		if (!jsonRes) return;
+	if (!res.ok()) return;
 
-		auto json = jsonRes.unwrap();
+	auto jsonRes = res.json();
+	if (!jsonRes) return;
 
-		auto stateRes = json["state"].asString();
-		if (!stateRes) return;
+	auto json = jsonRes.unwrap();
 
-		std::string state = stateRes.unwrap();
+	auto stateRes = json["state"].asString();
+	if (!stateRes) return;
 
-		if (state == "VERIFIED" || state == "ACTIVE") {
-			// generating the session token for the session
-			SessionManager::fetchSessionToken(streamer);
-		}
-	} catch (...) {
-		RuntimeState::serverOnline = false;
-		log::warn("Launch check failed");
+	std::string state = stateRes.unwrap();
+
+	if (state == "VERIFIED" || state == "ACTIVE") {
+		// generating the session token for the session
+		SessionManager::fetchSessionToken(streamer);
 	}
 };
