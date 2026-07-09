@@ -8,7 +8,7 @@
 	},
 	"id": "gabest.death-prediction",
 	"name": "Death prediction",
-	"version": "v1.0.0",
+	"version": "v1.0.1",
 	"developer": "Gabest",
 	"description": "Let your Twitch chat predict your deaths.",
 	"tags":["online", "enhancement"],

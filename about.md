@@ -18,6 +18,8 @@ The mod includes many customization options to fit for your streams.
 
 Without it chat restrictions like sub-only mode may prevent the bot from sending messages.
 
+(The Twitch name of the bot is <cg>GDDeathPredictionBot</c>)
+
 ## <cf>Suggestion box</c>
 The [Suggestion box](https://forms.gle/7qsEQWctFHjWn26Z7) lets you suggest new prediction messages to be added to the bot! 
 You can also suggest other stuff to be added like commands, settings and other features or report issues. 
