@@ -11,7 +11,7 @@ using namespace geode::prelude;
 */
 
 namespace SessionManager {
-
+    
     std::string sessionToken;
 
     void fetchSessionToken(std::string const& streamer) {
